@@ -96,6 +96,10 @@ function load_inputs(setup::Dict, path::AbstractString)
         load_market_price_data!(setup, path, inputs)
         load_market_purchase_emissions_data!(setup, path, inputs)
     end
+    if setup["RO"] == 1
+        load_ro_data!(setup, path, inputs)
+    end
+
     # Virtual charge discharge cost
     scale_factor = setup["ParameterScale"] == 1 ? ModelScalingFactor : 1
     inputs["VirtualChargeDischargeCost"] = setup["VirtualChargeDischargeCost"] /
