@@ -647,6 +647,9 @@ function write_market_tdr_files(outdir, mkt_data, M, TimestepsPerRepPeriod)
     end
     CSV.write(joinpath(outdir, "Market_emissions.csv"), emissions_df)
     return nothing
+end
+
+@doc raw"""
     write_ro_tdr_bounds(source_dirs, out_dirs, mysetup, M, TimestepsPerRepPeriod)
 
 Robust optimization: write the hourly bounds files from `<ToolsFolder>` for the
