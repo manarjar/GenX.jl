@@ -1,0 +1,17 @@
+Resource,ELCC_1,ELCC_2
+MA_battery,0.88,0
+CT_battery,0.88,0
+ME_battery,0.88,0
+MA_natural_gas_combined_cycle,0.9,0
+CT_natural_gas_combined_cycle,0.9,0
+ME_natural_gas_combined_cycle,0.9,0
+MA_solar_pv,0.35,0
+CT_onshore_wind,0.45,0
+CT_solar_pv,0.35,0
+ME_onshore_wind,0.45,0
+MA_landbasedwind_class1_moderate,0.4,0.8
+MA_utilitypv_class1_moderate,0.3,0.8
+CT_landbasedwind_class1_moderate,0.4,0.8
+CT_utilitypv_class1_moderate,0.3,0.8
+ME_landbasedwind_class1_moderate,0.4,0.8
+ME_utilitypv_class1_moderate,0.3,0.8
