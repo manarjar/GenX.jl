@@ -524,6 +524,13 @@ function write_outputs(EP::Model, path::AbstractString, setup::Dict, inputs::Dic
         println("Time elapsed for writing duals of RO is")
         println(elapsed_time_ro)
     end
+
+    if setup["PlanningReserveMargin"] == 1
+        elapsed_time_prm = @elapsed write_planning_reserve_margin(path, inputs, setup, EP)
+        println("Time elapsed for writing planning reserve margin is")
+        println(elapsed_time_prm)
+    end
+    
     ## Print confirmation
     println("Wrote outputs to $path")
 
