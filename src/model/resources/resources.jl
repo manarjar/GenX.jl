@@ -748,6 +748,8 @@ max_cap(r::AbstractResource; tag::Int64) = get(r, Symbol("max_cap_$tag"), defaul
 function derating_factor(r::AbstractResource; tag::Int64)
     get(r, Symbol("derating_factor_$tag"), default_zero)
 end
+# Planning reserve margin ELCC: tag 1 = standalone resources and VRE part of VRE_STOR, tag 2 = storage part of VRE_STOR
+elcc(r::AbstractResource; tag::Int64) = get(r, Symbol("elcc_$tag"), default_zero)
 
 # write_outputs
 region(r::AbstractResource) = r.region
