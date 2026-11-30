@@ -47,7 +47,8 @@ function default_settings()
         "Bilinear_DC_OPF" => 0,
         "ObjScale" => 1,
         "Markets" => 0,
-        "MarketDualFlow" => 1 # Allows simultaneous market purchase and sale in the same time step; set to 0 to enforce exclusive buy/sell (MILP).
+        "MarketDualFlow" => 1, # Allows simultaneous market purchase and sale in the same time step; set to 0 to enforce exclusive buy/sell (MILP).
+        "PlanningReserveMargin" => 0,       # Annual ELCC-based planning reserve margin; 0 = not active; 1 = active (policies/Planning_reserve_margin.csv, resources/policy_assignments/Resource_elcc.csv)
         )
     end
 

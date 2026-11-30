@@ -100,6 +100,10 @@ function load_inputs(setup::Dict, path::AbstractString)
         load_ro_data!(setup, path, inputs)
     end
 
+    if setup["PlanningReserveMargin"] == 1
+        load_planning_reserve_margin!(setup, policies_path, inputs)
+    end 
+
     # Virtual charge discharge cost
     scale_factor = setup["ParameterScale"] == 1 ? ModelScalingFactor : 1
     inputs["VirtualChargeDischargeCost"] = setup["VirtualChargeDischargeCost"] /
