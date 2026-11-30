@@ -176,6 +176,11 @@ function planning_model!(EP::Model, setup::Dict, inputs::Dict)
         maximum_capacity_requirement!(EP, inputs, setup)
     end
 
+    # Annual ELCC-based planning reserve margin (investment-only constraint)
+    if setup["PlanningReserveMargin"] == 1
+        planning_reserve_margin!(EP, inputs, setup)
+    end
+
     # Benders-only planning-phase CO2 cap constraints (annual budget on investment)
     if setup["CO2Cap"] > 0 && setup["Benders"] == 1
         co2_cap_planning!(EP, inputs, setup)
