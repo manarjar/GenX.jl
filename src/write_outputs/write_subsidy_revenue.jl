@@ -22,21 +22,21 @@ function write_subsidy_revenue(path::AbstractString, inputs::Dict, setup::Dict, 
     if !isempty(inputs["VRE_STOR"])
         MIN_CAP_SOLAR = ids_with_positive(gen.VreStorage, min_cap_solar_mw)
         MIN_CAP_WIND = ids_with_positive(gen.VreStorage, min_cap_wind_mw)
-        MIN_CAP_STOR = ids_with_positive(gen, min_cap_mwh)
+        MIN_CAP_STOR = ids_with_positive(gen.VreStorage, min_cap_mwh)
         if !isempty(MIN_CAP_SOLAR)
-            dfSubRevenue.SubsidyRevenue[MIN_CAP_SOLAR] .+= (value.(EP[:eTotalCap_SOLAR])[MIN_CAP_SOLAR]) .*
+            dfSubRevenue.SubsidyRevenue[MIN_CAP_SOLAR] .+= (value.(EP[:eTotalCap_SOLAR])[MIN_CAP_SOLAR]).data .*
                                                            (dual.(EP[:cMinCap_Solar][MIN_CAP_SOLAR])).data
         end
         if !isempty(MIN_CAP_WIND)
-            dfSubRevenue.SubsidyRevenue[MIN_CAP_WIND] .+= (value.(EP[:eTotalCap_WIND])[MIN_CAP_WIND]) .*
+            dfSubRevenue.SubsidyRevenue[MIN_CAP_WIND] .+= (value.(EP[:eTotalCap_WIND])[MIN_CAP_WIND]).data .*
                                                           (dual.(EP[:cMinCap_Wind][MIN_CAP_WIND])).data
         end
         if !isempty(MIN_CAP_STOR)
-            dfSubRevenue.SubsidyRevenue[MIN_CAP_STOR] .+= (value.(EP[:eTotalCap_STOR])[MIN_CAP_STOR]) .*
+            dfSubRevenue.SubsidyRevenue[MIN_CAP_STOR] .+= (value.(EP[:eTotalCap_STOR])[MIN_CAP_STOR]).data .*
                                                           (dual.(EP[:cMinCap_Stor][MIN_CAP_STOR])).data
         end
     end
-    dfSubRevenue.SubsidyRevenue[MIN_CAP] .= (value.(EP[:eTotalCap])[MIN_CAP]) .*
+    dfSubRevenue.SubsidyRevenue[MIN_CAP] .+= (value.(EP[:eTotalCap])[MIN_CAP]) .*
                                             (dual.(EP[:cMinCap][MIN_CAP])).data
     ### calculating tech specific subsidy revenue
     dfRegSubRevenue = DataFrame(Region = regions,
