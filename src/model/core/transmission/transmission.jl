@@ -17,6 +17,15 @@ Power flow, $\Phi_{l,t}$, on each line (or more likely a `path' aggregating flow
 	&-\varphi^{cap}_{l} \leq  \Phi_{l,t} \leq \varphi^{cap}_{l} , &\quad \forall l \in \mathcal{L},\forall t  \in \mathcal{T}\\
 \end{aligned}
 ```
+**Grouped Interface Limits**
+If `Group_*` columns are provided in `Network.csv` (with corresponding limits in `Grouped_interface_limit.csv`), each group $g \in \mathcal{G}$ defines a set of lines $\mathcal{L}_{g} \subseteq \mathcal{L}$ (lines with a non-zero entry in that group's column). The net (signed) sum of power flows across all lines in the group is constrained by the group's interface limit, $\varphi^{group}_{g}$, in each hour:
+```math
+\begin{aligned}
+	&-\varphi^{group}_{g} \leq \sum_{l \in \mathcal{L}_{g}} \Phi_{l,t} \leq \varphi^{group}_{g}, &\quad \forall g \in \mathcal{G}, \forall t \in \mathcal{T}
+\end{aligned}
+```
+Note that flows are summed with their signs, following each line's `Start_Zone` → `End_Zone` direction, so the constraint limits the net transfer across the interface: flows in opposite directions on lines in the same group offset each other. The group limit is fixed and is not expanded when network expansion is active.
+
 **Accounting for Transmission Losses**
 Transmission losses due to power flows can be accounted for in three different ways. The first option is to neglect losses entirely, setting the value of the losses function to zero for all lines at all hours. The second option is to assume that losses are a fixed percentage, $\varphi^{loss}_{l}$, of the magnitude of power flow on each line, $\mid \Phi_{l,t} \mid$ (e.g., losses are a linear function of power flows). Finally, the third option is to calculate losses, $\ell_{l,t}$, by approximating a quadratic-loss function of power flow across the line using a piecewise-linear function with total number of segments equal to the size of the set $\mathcal{M}$.
 ```math
@@ -97,6 +106,9 @@ function transmission!(EP::Model, inputs::Dict, setup::Dict)
     ## sets and indices for transmission losses
     TRANS_LOSS_SEGS = inputs["TRANS_LOSS_SEGS"] # Number of segments used in piecewise linear approximations quadratic loss functions - can only take values of TRANS_LOSS_SEGS =1, 2
     LOSS_LINES = inputs["LOSS_LINES"] # Lines for which loss coefficients apply (are non-zero);
+    GROUPED_INTERFACE_NAMES = inputs["GROUPED_INTERFACE_NAMES"]
+    GROUPED_INTERFACE_LINES = inputs["GROUPED_INTERFACE_LINES"]
+    GROUPED_INTERFACE_LIMITS = inputs["GROUPED_INTERFACE_LIMITS"]
 
     ### Variables ###
 
@@ -177,6 +189,18 @@ function transmission!(EP::Model, inputs::Dict, setup::Dict)
             cMaxFlow_out[l = 1:L, t = 1:T], vFLOW[l, t] <= EP[:eAvail_Trans_Cap][l]
             cMaxFlow_in[l = 1:L, t = 1:T], vFLOW[l, t] >= -EP[:eAvail_Trans_Cap][l]
         end)
+
+    if !isempty(GROUPED_INTERFACE_NAMES)
+        @constraints(EP,
+            begin
+                cGroupedInterfaceMax[g in eachindex(GROUPED_INTERFACE_NAMES), t = 1:T],
+                sum(vFLOW[l, t] for l in GROUPED_INTERFACE_LINES[g]) <=
+                GROUPED_INTERFACE_LIMITS[g]
+                cGroupedInterfaceMin[g in eachindex(GROUPED_INTERFACE_NAMES), t = 1:T],
+                sum(vFLOW[l, t] for l in GROUPED_INTERFACE_LINES[g]) >=
+                -GROUPED_INTERFACE_LIMITS[g]
+            end)
+    end
 
     # Transmission loss related constraints - linear losses as a function of absolute value
     if TRANS_LOSS_SEGS == 1
