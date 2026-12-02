@@ -36,7 +36,50 @@ function load_network_data!(setup::Dict, path::AbstractString, inputs_nw::Dict)
 
     # Transmission capacity of the network (in MW)
     inputs_nw["pTrans_Max"] = to_floats(:Line_Max_Flow_MW) / scale_factor  # convert to GW
+    
+    group_columns = sort!(filter(col -> startswith(string(col), "Group_"), names(network_var)),
+        by = string)
+    if !isempty(group_columns)
+        grouped_interface_filename = "Grouped_interface_limit.csv"
+        grouped_interface_path = joinpath(path, grouped_interface_filename)
+        if !isfile(grouped_interface_path)
+            error("Detected grouped interface columns in Network.csv but could not find " *
+                  grouped_interface_filename * ".")
+        end
 
+        grouped_interface_df = load_dataframe(grouped_interface_path)
+        grouped_interface_names = collect(skipmissing(grouped_interface_df[!, :Group]))
+        grouped_interface_limits = convert(Array{Float64},
+            collect(skipmissing(grouped_interface_df[!, :Limit]))) / scale_factor
+
+        if length(grouped_interface_names) != length(grouped_interface_limits)
+            error(grouped_interface_filename *
+                  " must provide the same number of non-missing Group and Limit values.")
+        end
+
+        missing_limits = setdiff(string.(group_columns), grouped_interface_names)
+        extra_limits = setdiff(grouped_interface_names, string.(group_columns))
+        if !isempty(missing_limits) || !isempty(extra_limits)
+            error("Grouped interface definitions do not match between Network.csv and " *
+                  grouped_interface_filename * ". Missing limits for: " *
+                  join(missing_limits, ", ") * ". Extra limits for: " *
+                  join(extra_limits, ", ") * ".")
+        end
+
+        grouped_interface_limit_map = Dict(grouped_interface_names .=> grouped_interface_limits)
+        inputs_nw["GROUPED_INTERFACE_NAMES"] = string.(group_columns)
+        inputs_nw["GROUPED_INTERFACE_LINES"] = [
+            findall(convert(Array{Float64}, collect(skipmissing(network_var[!, col]))) .!= 0)
+            for col in group_columns
+        ]
+        inputs_nw["GROUPED_INTERFACE_LIMITS"] = [
+            grouped_interface_limit_map[name] for name in inputs_nw["GROUPED_INTERFACE_NAMES"]
+        ]
+    else
+        inputs_nw["GROUPED_INTERFACE_NAMES"] = String[]
+        inputs_nw["GROUPED_INTERFACE_LINES"] = Vector{Vector{Int}}()
+        inputs_nw["GROUPED_INTERFACE_LIMITS"] = Float64[]
+    end
     if setup["Trans_Loss_Segments"] == 1
         # Line percentage Loss - valid for case when modeling losses as a fixed percent of absolute value of power flows
         inputs_nw["pPercent_Loss"] = to_floats(:Line_Loss_Percentage)
